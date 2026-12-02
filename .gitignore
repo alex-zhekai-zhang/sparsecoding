@@ -4,3 +4,7 @@ SAILnet/
 runner.py
 baselines/
 output/runner/
+paper.tex
+paper.pdf
+output/runner_kodak/runner_before_bigstep.py
+output/runner_kodak/runner_before_redo.py

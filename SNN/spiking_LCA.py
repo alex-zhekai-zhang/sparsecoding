@@ -8,16 +8,16 @@ import matplotlib.pyplot as plt
 sys.path.append(str(Path(__file__).resolve().parent.parent))  # so SNN.config can be imported when running this file directly
 import SNN.config as config
 
-T = 10240
-f = 0.5   # decode the last f*T steps
-def spiking_LCA(input, lamby, Phi, lr, epsilon, T, num_bases, record=True, dt=None, live=True, S=512):   # T = number of steps, dt = simulated time per step; live=False is snapshot mode, in cycles of S steps
+T = 65536
+f = 0.9   # decode the last f*T steps
+def spiking_LCA(input, lamby, Phi, lr, epsilon, T, num_bases, record=True, dt=None, live=True, S=512, theta=16.0):   # T = number of steps, dt = simulated time per step; live=False is snapshot mode, in cycles of S steps; theta = value of one recurrent spike (live mode)
     Phi = torch.tensor(Phi, dtype=torch.float32)
     x = torch.tensor(input, dtype=torch.float32)   
     x = torch.cat([torch.clamp(x, min=0), torch.clamp(-x, min=0)])   #On Off Split
     I = torch.eye(num_bases)
     feedforward = lr * torch.cat([Phi, -Phi]).T * epsilon  #On Off split
     recurrent = (I - lr * (Phi.T @ Phi)) * epsilon         
-    theta = 1.0                             
+    #theta = 1.0                             
     dt = 1.0 / (2.5 * np.abs(input).max())   # same range rule as latency_SLCA: max rate 1/dt = 2.5x the largest ON/OFF input, so large coefficients are not clipped
     u = torch.zeros_like(feedforward @ x)   # same shape as the input current, so x can be one patch or a matrix of patches (one per column)
     v = torch.zeros_like(u)
@@ -61,9 +61,12 @@ def spiking_LCA(input, lamby, Phi, lr, epsilon, T, num_bases, record=True, dt=No
         return spikes[-S:].float().sum(0) * q, torch.stack(vs), spikes
     for t in range(T):
         v_in = v_in + x * dt                   # IF neurons firing at rate x
-        s_in = v_in >= 1.0
-        v_in = v_in - s_in.float()
-        u = recurrent @ s.float() + feedforward @ s_in.float() + (1 - epsilon * dt) * u   # leaky integrator: LCA.py's u, with spikes in place of a and x
+        s_in = v_in >= theta
+        #v_in = v_in - s_in.float()
+        v_in = v_in - theta * s_in.float()     # reset by theta: each input spike is worth theta, like the recurrent ones
+        #u = recurrent @ s.float() + feedforward @ s_in.float() + (1 - epsilon * dt) * u   # leaky integrator: LCA.py's u, with spikes in place of a and x
+        #u = recurrent @ (theta * s.float()) + feedforward @ s_in.float() + (1 - epsilon * dt) * u   # leaky integrator: LCA.py's u, with spikes (each worth theta) in place of a and x
+        u = recurrent @ (theta * s.float()) + feedforward @ (theta * s_in.float()) + (1 - epsilon * dt) * u   # leaky integrator: LCA.py's u, with input and recurrent spikes each worth theta
         v = v + (u - lamby * lr) * dt          # IF neuron: integrate u - lambda
         s = v >= theta #spikes
         v = v - (s).float() * theta #reset
@@ -74,15 +77,18 @@ def spiking_LCA(input, lamby, Phi, lr, epsilon, T, num_bases, record=True, dt=No
             count = count + s.float()   # count the last f*T steps
     print(f"rate: {T} steps (dt={dt:.3g}, {T * dt:.0f} time units), {n_out.item() / (x.shape[1] if x.dim() > 1 else 1):.0f} recurrent spikes/patch, {n_in.item() / (x.shape[1] if x.dim() > 1 else 1):.0f} input spikes/patch, {time.perf_counter() - start:.1f}s")
     if not record:
-        return count / ((T - discard) * dt)   # spikes per unit time over the last f*T steps
+        #return count / ((T - discard) * dt)   # spikes per unit time over the last f*T steps
+        return theta * count / ((T - discard) * dt)   # spike value per unit time over the last f*T steps
     spikes = torch.stack(spikes)
-    a = spikes[discard:].float().mean(0) / dt
+    #a = spikes[discard:].float().mean(0) / dt
+    a = theta * spikes[discard:].float().mean(0) / dt
     return a, torch.stack(vs), spikes
 
 if __name__ == "__main__":
     Phi = config.Phi
     image = config.image - config.image.mean()
-    a, vs, spikes = spiking_LCA(image, config.lamby, Phi, config.lr, config.epsilon, T, Phi.shape[1])
+    #a, vs, spikes = spiking_LCA(image, config.lamby, Phi, config.lr, config.epsilon, T, Phi.shape[1])
+    a, vs, spikes = spiking_LCA(image, config.lamby, Phi, config.step_size, config.epsilon, T, Phi.shape[1])
     print(a)
     plt.imshow(spikes.T, aspect='auto', interpolation='nearest')
     plt.show()

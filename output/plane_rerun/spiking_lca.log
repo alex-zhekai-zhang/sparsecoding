@@ -1,0 +1,5 @@
+image 512x384 -> 3072 patches
+rate: 65536 steps (dt=0.0277, 1816 time units), 1778 recurrent spikes/patch, 3669 input spikes/patch, 177.9s
+MSE: 0.000000  NMSE: 0.005167799579827604  SNR: 22.87 dB
+active coefficients per patch: 21.3 / 128
+saved output/plane_rerun/image/gray.png and output/plane_rerun/image/spiking_lca/spiking_lca_recon.png

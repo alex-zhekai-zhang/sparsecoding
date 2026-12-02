@@ -1,0 +1,13 @@
+{'lam': 0.1, 'kind': 'rate', 'theta': 4.0} 125s
+{'lam': 0.1, 'kind': 'latency_snap', 'S': 512} 127s
+{'lam': 0.1, 'kind': 'latency_snap', 'S': 8192} 127s
+{'lam': 0.1, 'kind': 'latency_snap', 'S': 2048} 127s
+{'lam': 0.1, 'kind': 'latency', 'S': 8192} 151s
+{'lam': 0.1, 'kind': 'latency', 'S': 256} 151s
+{'lam': 0.5, 'kind': 'latency_snap', 'S': 8192} 135s
+{'lam': 0.5, 'kind': 'latency_snap', 'S': 2048} 135s
+{'lam': 0.5, 'kind': 'latency', 'S': 8192} 153s
+{'lam': 0.5, 'kind': 'rate', 'theta': 4.0} 130s
+{'lam': 0.5, 'kind': 'latency', 'S': 256} 154s
+{'lam': 0.5, 'kind': 'latency_snap', 'S': 512} 131s
+done

@@ -59,7 +59,7 @@ def spiking_LCA(input, lamby, Phi, lr, epsilon, S, T, num_bases, cycles, record=
         u_prev = u
         """Encoding"""
         v = torch.clamp(v, min=-q)
-        v += u_prev - lr*lamby# IF neuron starts at u - lambda, but we add to previous leftover state to have it average out rounding error over time           Deprecated:  + q / 2   # IF neuron starts at u - lambda, no input current; + q/2 rounds to nearest instead of flooring (no bias)
+        v += u_prev - lr*lamby# IF neuron starts at u - lambda, but we add to previous leftover state to have it average out rounding error over time; Thresholding is still performed by a bias current           Deprecated:  + q / 2   # IF neuron starts at u - lambda, no input current; + q/2 rounds to nearest instead of flooring (no bias)
         a_last = torch.zeros_like(u)   # this cycle's decoded output
         for t in range(S):
             s = v >= theta[t] #spikes: bit t of (u - lambda)
@@ -88,7 +88,8 @@ if __name__ == "__main__":
     Phi = config.Phi
     image = config.image - config.image.mean()
     T = 2.5 * np.abs(image).max()   # cycle covers 2.5x the largest ON/OFF input, so large coefficients are not clipped
-    a, vs, spikes = spiking_LCA(image, config.lamby, Phi, config.lr, config.epsilon, S, T, Phi.shape[1], cycles)
+    #a, vs, spikes = spiking_LCA(image, config.lamby, Phi, config.lr, config.epsilon, S, T, Phi.shape[1], cycles)
+    a, vs, spikes = spiking_LCA(image, config.lamby, Phi, config.step_size, config.epsilon, S, T, Phi.shape[1], cycles)
     print(a)
     plt.imshow(spikes.T, aspect='auto', interpolation='nearest')
     plt.show()

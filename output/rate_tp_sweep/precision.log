@@ -1,0 +1,9 @@
+{'kind': 'latency_snap', 'S': 512, 'cycles': 64} 46s
+{'kind': 'latency', 'S': 512, 'cycles': 64} 55s
+{'kind': 'latency_snap', 'S': 2048, 'cycles': 64} 171s
+{'kind': 'latency', 'S': 2048, 'cycles': 64} 203s
+{'kind': 'rate', 'theta': 16.0} 286s
+{'kind': 'rate', 'theta': 64.0} 286s
+{'kind': 'rate', 'theta': 256.0} 287s
+{'kind': 'latency_snap', 'S': 8192, 'cycles': 32} 286s
+{'kind': 'latency', 'S': 8192, 'cycles': 32} 308s

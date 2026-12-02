@@ -41,7 +41,8 @@ def code_channel(channel, method):
         A = LCA.LCA(X, LCA.lamby, Phi, LCA.lr, LCA.epsilon, Phi.shape[1])
     else:
         T = 2.5 * np.abs(X).max()   # cycle length: 2.5x the largest ON/OFF input, so large coefficients are not clipped
-        A = LSLCA.spiking_LCA(X, config.lamby, config.Phi, config.lr, config.epsilon, LSLCA.S, T, config.Phi.shape[1], record=False).numpy()
+        #A = LSLCA.spiking_LCA(X, config.lamby, config.Phi, config.lr, config.epsilon, LSLCA.S, T, config.Phi.shape[1], record=False).numpy()
+        A = LSLCA.spiking_LCA(X, config.lamby, config.Phi, config.step_size, config.epsilon, LSLCA.S, T, config.Phi.shape[1], record=False).numpy()
         Phi = config.Phi
 
     #undo the preprocessing and put the patches back together

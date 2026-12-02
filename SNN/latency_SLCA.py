@@ -8,8 +8,8 @@ import matplotlib.pyplot as plt
 sys.path.append(str(Path(__file__).resolve().parent.parent))  # so SNN.config can be imported when running this file directly
 import SNN.config as config
 
-S = 512
-cycles = 20
+S = 4096
+cycles = 16
 def spiking_LCA(input, lamby, Phi, lr, epsilon, S, T, num_bases, cycles, record=True, live=True):   # S = steps per cycle, T = cycle length in value units (largest representable x or a); live=False is snapshot mode
     Phi = torch.tensor(Phi, dtype=torch.float32)
     x = torch.tensor(input, dtype=torch.float32)   
@@ -101,7 +101,8 @@ if __name__ == "__main__":
     Phi = config.Phi
     image = config.image - config.image.mean()
     T = 2.5 * np.abs(image).max()   # cycle covers 2.5x the largest ON/OFF input, so large coefficients are not clipped
-    a, vs, spikes = spiking_LCA(image, config.lamby, Phi, config.lr, config.epsilon, S, T, Phi.shape[1], cycles)
+    #a, vs, spikes = spiking_LCA(image, config.lamby, Phi, config.lr, config.epsilon, S, T, Phi.shape[1], cycles)
+    a, vs, spikes = spiking_LCA(image, config.lamby, Phi, config.step_size, config.epsilon, S, T, Phi.shape[1], cycles)
     print(a)
     plt.imshow(spikes.T, aspect='auto', interpolation='nearest')
     plt.show()

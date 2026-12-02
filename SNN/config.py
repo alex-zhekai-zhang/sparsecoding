@@ -28,7 +28,8 @@ def load_phi(preprocess="whiten"):
         np.savez(cache, Phi=Phi, key=key)
     return Phi, 1 / np.linalg.norm(Phi, 2) ** 2   # largest stable step; largest eigenvalue of Phi.transpose() @ Phi
 
-Phi, lr = load_phi("whiten")
+#Phi, lr = load_phi("whiten")
+Phi, step_size = load_phi("whiten")
 image = rng.standard_normal(64)
 if __name__ == '__main__':
     print(Phi)

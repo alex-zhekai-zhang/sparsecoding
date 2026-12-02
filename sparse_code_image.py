@@ -87,25 +87,32 @@ if __name__ == "__main__":
         A = LCA.LCA(X, LCA.lamby, Phi, LCA.lr, LCA.epsilon, Phi.shape[1])
         X_hat = Phi @ A
     elif args.method == "nonnegative_lca":
-        Phi, lr = config.load_phi(args.preprocess)
-        A = NLCA.LCA(X, config.lamby, Phi, lr, config.epsilon, Phi.shape[1], NLCA.cycles)
+        Phi, step_size = config.load_phi(args.preprocess)
+        #A = NLCA.LCA(X, config.lamby, Phi, lr, config.epsilon, Phi.shape[1], NLCA.cycles)
+        A = NLCA.LCA(X, config.lamby, Phi, step_size, config.epsilon, Phi.shape[1], NLCA.cycles)
         X_hat = Phi @ A
     elif args.method == "spiking_lca":
-        Phi, lr = config.load_phi(args.preprocess)
-        A = SLCA.spiking_LCA(X, config.lamby, Phi, 2, config.epsilon, SLCA.T, Phi.shape[1], record=False).numpy()
+        #Phi, lr = config.load_phi(args.preprocess)
+        Phi, step_size = config.load_phi(args.preprocess)
+        A = SLCA.spiking_LCA(X, config.lamby, Phi, 10.6 * step_size / config.epsilon, config.epsilon, SLCA.T, Phi.shape[1], record=False).numpy()
         X_hat = Phi @ A
     elif args.method == "latency_slca":
-        Phi, lr = config.load_phi(args.preprocess)
+        #Phi, lr = config.load_phi(args.preprocess) #soon to be deprecated; lr right now is 1/L
+        Phi, step_size = config.load_phi(args.preprocess) #soon to be deprecated; step_size right now is 1/L
         T = 1.3 * np.abs(X).max()   # cycle length: 2.5x the largest ON/OFF input, so large coefficients are not clipped
-        A = LSLCA.spiking_LCA(X, config.lamby, Phi, 3 * lr / 0.1, config.epsilon, LSLCA.S, T, Phi.shape[1], LSLCA.cycles, record=False).numpy()
+        #A = LSLCA.spiking_LCA(X, config.lamby, Phi, 4 * lr / 0.1, config.epsilon, LSLCA.S, T, Phi.shape[1], LSLCA.cycles, record=False).numpy() #divide by epsilon, as largest step refers to epsilon*eta, the multiplier to the gradient (js rearrange a bunch and you'll see)
+        A = LSLCA.spiking_LCA(X, config.lamby, Phi, 4 * step_size / 0.1, config.epsilon, LSLCA.S, T, Phi.shape[1], LSLCA.cycles, record=False).numpy() #divide by epsilon, as largest step refers to epsilon*eta, the multiplier to the gradient (js rearrange a bunch and you'll see)
         X_hat = Phi @ A
     elif args.method == 'temporal_pattern_slca':
-        Phi, lr = config.load_phi(args.preprocess)
+        #Phi, lr = config.load_phi(args.preprocess)
+        Phi, step_size = config.load_phi(args.preprocess)
         T = 2.5 * np.abs(X).max()   # representable range: 2.5x the largest ON/OFF input, so large coefficients are not clipped
-        A = TPSLCA.spiking_LCA(X, config.lamby, Phi, lr, config.epsilon, TPSLCA.S, T, Phi.shape[1], TPSLCA.cycles, record=False).numpy()
+        #A = TPSLCA.spiking_LCA(X, config.lamby, Phi, lr, config.epsilon, TPSLCA.S, T, Phi.shape[1], TPSLCA.cycles, record=False).numpy()
+        A = TPSLCA.spiking_LCA(X, config.lamby, Phi, step_size, config.epsilon, TPSLCA.S, T, Phi.shape[1], TPSLCA.cycles, record=False).numpy()
         X_hat = Phi @ A
     elif args.method == "mean":   # control: all-zero code, so only what preprocessing removed comes back (each patch's mean for sub-mean, the image's mean for whiten)
-        Phi, lr = config.load_phi(args.preprocess)
+        #Phi, lr = config.load_phi(args.preprocess)
+        Phi, step_size = config.load_phi(args.preprocess)
         A = np.zeros((Phi.shape[1], X.shape[1]))
         X_hat = Phi @ A
     else:

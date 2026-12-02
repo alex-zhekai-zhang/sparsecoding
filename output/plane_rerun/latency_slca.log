@@ -1,0 +1,5 @@
+image 512x384 -> 3072 patches
+latency: 65536 steps (dt=0.00458, 300 time units), 296 recurrent spikes/patch, 1014 input spikes/patch, 219.2s
+MSE: 0.000000  NMSE: 0.005390574962650694  SNR: 22.68 dB
+active coefficients per patch: 21.0 / 128
+saved output/plane_rerun/image/gray.png and output/plane_rerun/image/latency_slca/latency_slca_recon.png
